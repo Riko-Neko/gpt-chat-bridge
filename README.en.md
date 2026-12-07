@@ -1,6 +1,6 @@
 # gpt-chat-bridge
 
-[国语](README.md) · [粵語](README.zh-HK.md) · **English**
+[國語](README.md) · [粵語](README.zh-HK.md) · **English**
 
 Let coding agents such as Codex and Claude Code ask ordinary ChatGPT (the web **Chat** tab) on your own ChatGPT subscription, and get the reply back as Markdown text.
 

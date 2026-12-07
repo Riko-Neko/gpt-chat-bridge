@@ -1,6 +1,6 @@
 # gpt-chat-bridge
 
-[国语](README.md) · **粵語** · [English](README.en.md)
+[國語](README.md) · **粵語** · [English](README.en.md)
 
 畀 Codex、Claude Code 呢啲寫程式嘅 agent 用你自己嘅 ChatGPT 訂閱，去問網頁版嘅普通 ChatGPT（Chat 分頁），再將回覆以 Markdown 文字攞返嚟。
 

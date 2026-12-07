@@ -1,114 +1,114 @@
 # gpt-chat-bridge
 
-**国语** · [粤语](README.zh-HK.md) · [English](README.en.md)
+**國語** · [粵語](README.zh-HK.md) · [English](README.en.md)
 
-让 Codex、Claude Code 等编程 agent 用你自己的 ChatGPT 订阅，调用网页版普通 ChatGPT（Chat 标签页），并把回复以 Markdown 文本取回。
+讓 Codex、Claude Code 等寫程式的 agent 用你自己的 ChatGPT 訂閱，呼叫網頁版的一般 ChatGPT（Chat 分頁），並把回覆以 Markdown 文字取回。
 
-用 ChatGPT 账号登录的 Codex CLI 调不到 Chat 标签页的模型（`chat-latest` 会报 not supported）。这个工具在后台用一个你已登录的 Chrome 打开普通 Chat，替 agent 提问并读回答复。适合起草、改写、综合、批评，或者需要「第二意见」的场景。
+用 ChatGPT 帳號登入的 Codex CLI 叫不到 Chat 分頁的模型（`chat-latest` 會回報 not supported）。這個工具在背景用一個你已登入的 Chrome 開啟一般 Chat，替 agent 提問並讀回答覆。適合起草、改寫、彙整、評論，或需要「第二意見」的情境。
 
-## 让 agent 自己安装
+## 讓 agent 自行安裝
 
-把下面这句话发给你的 agent：
+把下面這句話傳給你的 agent：
 
-> 安装 https://github.com/Riko-Neko/gpt-chat-bridge ，按仓库里 AGENTS.md 的步骤做。
+> 安裝 https://github.com/Riko-Neko/gpt-chat-bridge ，依照儲存庫裡 AGENTS.md 的步驟進行。
 
-Agent 会自己完成以下几步：
+Agent 會自行完成以下幾步：
 - clone 到 `~/.local/share/gpt-chat-bridge/app`；
-- 运行 `install.sh`，装好依赖、`gpt-chat` 命令、技能（skill）和 MCP 服务；
-- 用 `gpt-chat --check` 确认状态。
+- 執行 `install.sh`，裝好相依套件、`gpt-chat` 指令、技能（skill）和 MCP 伺服器；
+- 用 `gpt-chat --check` 確認狀態。
 
-唯一需要你亲手做的是**第一次登录**：运行 `gpt-chat --setup`，在弹出的 Chrome 里登录 ChatGPT、选好普通 Chat，然后让它留在后台运行。Agent 不会、也不应该替你登录。
+唯一需要你親自做的是**第一次登入**：執行 `gpt-chat --setup`，在跳出的 Chrome 裡登入 ChatGPT、選好一般 Chat，然後讓它留在背景執行。Agent 不會、也不應該替你登入。
 
 ## 功能
 
-- **MCP 工具 `gpt_chat(prompt, conversation_id=None)`，同时提供 `gpt-chat` 命令。** 装完无需重启 agent，就可以直接用命令。
-- **续聊。** 回复末尾附 `[conversation_id: …]`，把它传回去就在同一个对话里继续，ChatGPT 能看到前文。
-- **完整输出后才读取。** 等 ChatGPT 把这一轮标记为完成、出现最终回复后才读，不按固定时间截取。单次最长等待约 380 秒。
-- **返回 Markdown。** 写作块和代码块用 ChatGPT 自己"复制"按钮的那份原文；标题、列表编号、表格、链接和公式由页面结构还原，界面标签和按钮会被略过。
-- **默认 High 智能档位。** 发送前会切到 High；如果无法确认档位已切换，就不发送。
-- **并发排队。** 同时到达的调用会排队，共用一个标签页。
+- **MCP 工具 `gpt_chat(prompt, conversation_id=None)`，同時提供 `gpt-chat` 指令。** 裝好後不必重新啟動 agent，就能直接使用指令。
+- **接續對話。** 回覆結尾附上 `[conversation_id: …]`，把它傳回去就會在同一個對話裡繼續，ChatGPT 看得到先前的內容。
+- **完整輸出後才讀取。** 等 ChatGPT 把這一輪標記為完成、出現最終回覆後才讀取，不是固定時間截取。每次最長等待約 380 秒。
+- **回傳 Markdown。** 寫作區塊和程式碼區塊採用 ChatGPT 自己「複製」按鈕的那份原文；標題、清單編號、表格、連結和公式由頁面結構還原，介面標籤和按鈕會略過。
+- **預設 High 智慧等級。** 送出前會切換到 High；如果無法確認已切換，就不送出。
+- **同時呼叫會排隊。** 同時到達的呼叫會依序處理，共用一個分頁。
 
-## 工作方式
+## 運作方式
 
-- **一个常驻后台的 Chrome。** 使用专用配置 `~/.local/share/gpt-chat-bridge/profile`，第一次调用或 `--setup` 时启动，之后一直保持登录和 Cloudflare 验证状态。每次调用只通过本机调试端口（`127.0.0.1:9333`）接入，用完就断开，Chrome 本身不退出。
-- **不打扰你。** 窗口处理沿用 [Oracle](https://github.com/steipete/oracle) 的做法：
-  - 以 `--no-startup-window` 启动，在后台创建标签页；
-  - 窗口移到屏幕外，并开启焦点模拟，页面照常渲染、点击可靠送达；
-  - 调用期间如果 Chrome 抢到焦点，会立刻把焦点还给你正在用的应用。
-- **从不自动登录。** 工具从不自动登录、从不重载验证页、从不重试，因为反复登录会触发 Cloudflare 风控。没登录就直接报错。遇到"请验证您是真人"时，macOS 上只发系统通知；你运行 `gpt-chat --setup` 勾选即可，工具最多等三分钟。
+- **一個常駐背景的 Chrome。** 使用專用設定檔 `~/.local/share/gpt-chat-bridge/profile`，第一次呼叫或 `--setup` 時啟動，之後一直維持登入和 Cloudflare 驗證狀態。每次呼叫只透過本機除錯連接埠（`127.0.0.1:9333`）連線，用完就中斷，Chrome 本身不會結束。
+- **不打擾你。** 視窗處理沿用 [Oracle](https://github.com/steipete/oracle) 的做法：
+  - 以 `--no-startup-window` 啟動，在背景建立分頁；
+  - 視窗移到螢幕外，並開啟焦點模擬，頁面照常繪製、點擊確實送達；
+  - 呼叫期間如果 Chrome 搶到焦點，會立刻把焦點還給你正在用的 App。
+- **絕不自動登入。** 工具絕不自動登入、絕不重新載入驗證頁、絕不重試，因為反覆登入會觸發 Cloudflare 的風險控管。未登入時直接回報錯誤。遇到「請驗證您是真人」時，macOS 上只會發出系統通知；你執行 `gpt-chat --setup` 勾選即可，工具最多等待三分鐘。
 
-## 手动安装
+## 手動安裝
 
 需要：
-- macOS（Linux 是实验性支持，需要桌面会话）；
-- 自行安装的 Google Chrome；
+- macOS（Linux 為實驗性支援，需要桌面工作階段）；
+- 自行安裝的 Google Chrome；
 - Node.js 20+ 和 [uv](https://docs.astral.sh/uv/)（`brew install node uv`）。
 
 ```sh
 git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
 ~/.local/share/gpt-chat-bridge/app/install.sh
-gpt-chat --setup        # 第一次：在弹出的窗口里亲手登录
+gpt-chat --setup        # 第一次：在跳出的視窗裡親自登入
 ```
 
-`install.sh` 会自动识别 Codex 和 Claude Code：
-- **Codex：** 在 `~/.codex/config.toml` 写入带标记的 `[mcp_servers.gpt_chat]`，并设 `tool_timeout_sec = 440`。原文件会备份为 `config.toml.gpt-chat-bridge.bak`。
-- **Claude Code：** 用 `claude mcp add --scope user` 注册。
-- **技能：** 复制到 `~/.codex/skills/gpt-chat` 和 `~/.claude/skills/gpt-chat`。
+`install.sh` 會自動偵測 Codex 和 Claude Code：
+- **Codex：** 在 `~/.codex/config.toml` 寫入帶標記的 `[mcp_servers.gpt_chat]`，並設定 `tool_timeout_sec = 440`。原檔案會備份為 `config.toml.gpt-chat-bridge.bak`。
+- **Claude Code：** 用 `claude mcp add --scope user` 註冊。
+- **技能：** 複製到 `~/.codex/skills/gpt-chat` 和 `~/.claude/skills/gpt-chat`。
 
-可选参数：`--no-codex`、`--no-claude`、`--no-skill`、`--no-mcp`。
+可選參數：`--no-codex`、`--no-claude`、`--no-skill`、`--no-mcp`。
 
-脚本可以重复运行，更新时这样做：
+安裝腳本可以重複執行，更新時這樣做：
 
 ```sh
 git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-chat-bridge/app/install.sh
 ```
 
-装完要重启 agent，它才会加载 MCP 工具和技能。
+裝好後要重新啟動 agent，它才會載入 MCP 工具和技能。
 
-## 使用
+## 使用方式
 
 ```sh
-gpt-chat --check                                                  # 后台 Chrome 和登录状态，不发送任何东西
-printf '%s\n' '只回复 OK。' | gpt-chat --stdin                     # 新对话
-printf '%s\n' '接着上一条继续。' | gpt-chat --stdin --conversation <ID>   # 续聊
+gpt-chat --check                                                  # 背景 Chrome 和登入狀態，不會送出任何內容
+printf '%s\n' '只回覆 OK。' | gpt-chat --stdin                     # 新對話
+printf '%s\n' '接著上一則繼續。' | gpt-chat --stdin --conversation <ID>   # 接續對話
 ```
 
-回复写到 stdout，`conversation_id` 写到 stderr。
+回覆寫到 stdout，`conversation_id` 寫到 stderr。
 
-## 配置（环境变量）
+## 設定（環境變數）
 
-| 变量 | 作用 |
+| 變數 | 作用 |
 | --- | --- |
-| `CHAT_TOOL_EFFORT` | 智能档位：`high`（默认）、`medium`、`low`，或 `keep`（不改动） |
-| `CHAT_TOOL_WINDOW` | `offscreen`（默认）；`hidden`（仅 macOS，再用 Cmd+H 隐藏，完全看不见，但隐藏的窗口不渲染，可能吞掉点击） |
-| `CHAT_TOOL_SHOW` | 设为 `1` 时保持窗口可见 |
-| `CHAT_TOOL_PORT` | 调试端口，默认 `9333` |
-| `CHAT_TOOL_PROFILE` | 浏览器配置目录 |
-| `CHAT_TOOL_CHROME_PATH` | 指定 Chrome 或 Chromium 可执行文件 |
-| `CHAT_TOOL_NODE` | 指定 node 可执行文件（安装脚本会为 MCP 自动设置） |
+| `CHAT_TOOL_EFFORT` | 智慧等級：`high`（預設）、`medium`、`low`，或 `keep`（不變更） |
+| `CHAT_TOOL_WINDOW` | `offscreen`（預設）；`hidden`（僅限 macOS，再用 Cmd+H 隱藏，完全看不到，但隱藏的視窗不會繪製，點擊可能失效） |
+| `CHAT_TOOL_SHOW` | 設為 `1` 時保持視窗可見 |
+| `CHAT_TOOL_PORT` | 除錯連接埠，預設 `9333` |
+| `CHAT_TOOL_PROFILE` | 瀏覽器設定檔目錄 |
+| `CHAT_TOOL_CHROME_PATH` | 指定 Chrome 或 Chromium 執行檔 |
+| `CHAT_TOOL_NODE` | 指定 node 執行檔（安裝腳本會為 MCP 自動設定） |
 
-## 限制和注意
+## 限制與注意事項
 
-- **屏幕角落会露出一小块。** macOS 不允许窗口完全移出屏幕，右下角会留约 40×106 像素的一角，压在其他窗口后面。想完全看不见，可以用 `CHAT_TOOL_WINDOW=hidden`，代价见上表。
-- **不支持真正的无头模式。** 无头 Chrome 会停在 Cloudflare 的「请稍候…」页，无法通过，Oracle 也一样。本工具不做任何伪装或绕过。
-- **依赖网页结构。** ChatGPT 改版后，选择器可能失效，这时工具会报错，不会乱发。
-- **会留下对话记录。** 每次新对话都会出现在你的 ChatGPT 历史里。
-- **少数富组件排版不理想。** 例如数据卡片，可能被提取成散开的数字或大标题。
-- **调试端口有安全隐患。** 调试端口只监听 127.0.0.1，但本机任何进程都能通过它控制这个已登录的 Chrome。
-- **条款风险。** 自动操作网页、以程序方式提取输出，可能违反 [OpenAI 服务条款](https://openai.com/policies/row-terms-of-use/)，并带来账号风险，请自行评估。本项目与 OpenAI 无关。
+- **螢幕角落會露出一小塊。** macOS 不允許視窗完全移出螢幕，右下角會留下約 40×106 像素的一角，壓在其他視窗後面。想完全看不到，可以用 `CHAT_TOOL_WINDOW=hidden`，代價見上表。
+- **不支援真正的無頭模式。** 無頭 Chrome 會卡在 Cloudflare 的「請稍候…」頁面，無法通過，Oracle 也一樣。本工具不做任何偽裝或規避。
+- **依賴網頁結構。** ChatGPT 改版後，選擇器可能失效，這時工具會回報錯誤，不會亂送。
+- **會留下對話紀錄。** 每個新對話都會出現在你的 ChatGPT 歷史紀錄裡。
+- **少數互動元件排版不理想。** 例如資料卡片，可能被擷取成零散的數字或大標題。
+- **除錯連接埠有安全疑慮。** 除錯連接埠只監聽 127.0.0.1，但本機任何程序都能透過它控制這個已登入的 Chrome。
+- **條款風險。** 自動操作網頁、以程式擷取輸出，可能違反 [OpenAI 服務條款](https://openai.com/policies/row-terms-of-use/)，並帶來帳號風險，請自行評估。本專案與 OpenAI 無關。
 
-## 卸载
+## 解除安裝
 
 ```sh
 ~/.local/share/gpt-chat-bridge/app/install.sh --uninstall
 ```
 
-卸载会移除命令链接、技能和 MCP 注册，但保留浏览器配置（即登录状态）。如果不再需要，手动删除 `~/.local/share/gpt-chat-bridge`。
+解除安裝會移除指令連結、技能和 MCP 註冊，但保留瀏覽器設定檔（也就是登入狀態）。如果不再需要，請自行刪除 `~/.local/share/gpt-chat-bridge`。
 
-## 致谢
+## 致謝
 
-窗口隐藏和焦点处理参考了 [steipete/oracle](https://github.com/steipete/oracle)。
+視窗隱藏和焦點處理參考了 [steipete/oracle](https://github.com/steipete/oracle)。
 
-## 许可证
+## 授權
 
 MIT
