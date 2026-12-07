@@ -26,9 +26,9 @@ The install points at this directory, so do not clone it into a temporary folder
 The installer is safe to re-run, and does the following:
 
 - Runs `npm ci` and warms the Python dependencies with uv.
-- Links `~/.local/bin/chat-text`.
-- Copies the `chat-text` skill into `~/.codex/skills/` and `~/.claude/skills/`, for whichever of those agents exist.
-- Registers the MCP server `chat_text`:
+- Links `~/.local/bin/gpt-chat`.
+- Copies the `gpt-chat` skill into `~/.codex/skills/` and `~/.claude/skills/`, for whichever of those agents exist.
+- Registers the MCP server `gpt_chat`:
   - **Codex:** adds a marked block to `~/.codex/config.toml` with `tool_timeout_sec = 440` and backs up the previous file next to it.
   - **Claude Code:** registers it at user scope with `claude mcp add`.
 
@@ -36,15 +36,15 @@ Options: `--no-codex`, `--no-claude`, `--no-skill`, `--no-mcp`, `--uninstall`.
 
 ## 4. Sign-in (the user does this, once)
 
-Run `chat-text --check`.
+Run `gpt-chat --check`.
 
 - **If it reports `signed in`:** you are done.
-- **Otherwise:** ask the user to run `chat-text --setup` in their terminal. Chrome opens, and they sign in to ChatGPT, select the ordinary **Chat** tab and leave Chrome running. **Never sign in, enter passwords or solve checks for the user.**
+- **Otherwise:** ask the user to run `gpt-chat --setup` in their terminal. Chrome opens, and they sign in to ChatGPT, select the ordinary **Chat** tab and leave Chrome running. **Never sign in, enter passwords or solve checks for the user.**
 
 ## 5. Verify and use
 
 ```sh
-printf '%s\n' 'Reply with exactly OK.' | chat-text --stdin
+printf '%s\n' 'Reply with exactly OK.' | gpt-chat --stdin
 ```
 
-Allow a timeout of at least 450 seconds. The MCP tool appears after the agent restarts. Until then, use the command. Read `skills/chat-text/SKILL.md` for how to use it well.
+Allow a timeout of at least 450 seconds. The MCP tool appears after the agent restarts. Until then, use the command. Read `skills/gpt-chat/SKILL.md` for how to use it well.

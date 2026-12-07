@@ -91,7 +91,7 @@ async def ask_chat(
         openWorldHint=True,
     ),
 )
-async def chat_text(prompt: str, conversation_id: str | None = None) -> str:
+async def gpt_chat(prompt: str, conversation_id: str | None = None) -> str:
     """Send text to ordinary ChatGPT and return its reply as text.
 
     Without conversation_id this starts a fresh chat. The reply ends with a line
@@ -131,7 +131,7 @@ def main() -> None:
             else:
                 print(result)
         except (RuntimeError, ValueError) as error:
-            parser.exit(1, f"chat-text: {error}\n")
+            parser.exit(1, f"gpt-chat: {error}\n")
     else:
         mcp.run(transport="stdio")
 

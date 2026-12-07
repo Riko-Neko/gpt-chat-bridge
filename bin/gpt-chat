@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# chat-text: send a prompt to ordinary ChatGPT through the background Chrome.
+# gpt-chat: send a prompt to ordinary ChatGPT through the background Chrome.
 set -euo pipefail
 self="${BASH_SOURCE[0]}"
 while [ -L "$self" ]; do
@@ -9,7 +9,7 @@ done
 root="$(cd "$(dirname "$self")/.." && pwd)"
 uv_bin="${CHAT_TOOL_UV:-$(command -v uv || true)}"
 if [ -z "$uv_bin" ]; then
-  echo "chat-text: uv is not on PATH. Install uv or set CHAT_TOOL_UV." >&2
+  echo "gpt-chat: uv is not on PATH. Install uv or set CHAT_TOOL_UV." >&2
   exit 1
 fi
 exec "$uv_bin" run --quiet --script "$root/chat-tool.py" "$@"

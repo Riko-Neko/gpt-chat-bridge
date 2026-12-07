@@ -15,12 +15,12 @@ Send your agent this sentence:
 The agent then does the following:
 
 - clones the repository to `~/.local/share/gpt-chat-bridge/app`;
-- runs `install.sh`, which sets up the dependencies, the `chat-text` command, the skill and the MCP server;
-- confirms the state with `chat-text --check`.
+- runs `install.sh`, which sets up the dependencies, the `gpt-chat` command, the skill and the MCP server;
+- confirms the state with `gpt-chat --check`.
 
 The only thing you do yourself is **sign in the first time**:
 
-1. Run `chat-text --setup`.
+1. Run `gpt-chat --setup`.
 2. In the Chrome window that opens, sign in to ChatGPT and select ordinary Chat.
 3. Leave that Chrome running in the background.
 
@@ -28,7 +28,7 @@ The agent does not, and must not, sign in for you.
 
 ## Features
 
-- **MCP tool `chat_text(prompt, conversation_id=None)` and a `chat-text` command.** The command works right after install, without restarting the agent.
+- **MCP tool `gpt_chat(prompt, conversation_id=None)` and a `gpt-chat` command.** The command works right after install, without restarting the agent.
 - **Follow-ups.** Each reply ends with `[conversation_id: …]`. Pass that ID back to continue the same chat; ChatGPT sees the earlier turns.
 - **Reads the reply only after it is complete.** The tool waits until ChatGPT marks the turn complete and shows the final reply, never cutting it off at a fixed time. It waits up to about 380 s per reply.
 - **Markdown output.**
@@ -58,7 +58,7 @@ Window handling follows [Oracle](https://github.com/steipete/oracle):
 
 - The tool never signs in, never reloads a check page, and never retries, because repeated sign-ins trip Cloudflare's risk checks.
 - If ChatGPT is signed out, the call fails with an error and nothing is sent.
-- On a Cloudflare human check, macOS shows a notification only. Run `chat-text --setup` and tick the box; the waiting call continues for up to three minutes.
+- On a Cloudflare human check, macOS shows a notification only. Run `gpt-chat --setup` and tick the box; the waiting call continues for up to three minutes.
 
 ## Manual install
 
@@ -71,14 +71,14 @@ You need:
 ```sh
 git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
 ~/.local/share/gpt-chat-bridge/app/install.sh
-chat-text --setup        # first time only: sign in yourself in the window that opens
+gpt-chat --setup        # first time only: sign in yourself in the window that opens
 ```
 
 `install.sh` detects Codex and Claude Code:
 
-- **Codex:** it writes a marked `[mcp_servers.chat_text]` block with `tool_timeout_sec = 440` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.gpt-chat-bridge.bak`.
+- **Codex:** it writes a marked `[mcp_servers.gpt_chat]` block with `tool_timeout_sec = 440` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.gpt-chat-bridge.bak`.
 - **Claude Code:** it registers the server with `claude mcp add --scope user`.
-- **Skill:** it copies the skill to `~/.codex/skills/chat-text` and `~/.claude/skills/chat-text`.
+- **Skill:** it copies the skill to `~/.codex/skills/gpt-chat` and `~/.claude/skills/gpt-chat`.
 
 Options: `--no-codex`, `--no-claude`, `--no-skill`, `--no-mcp`.
 
@@ -93,9 +93,9 @@ Restart the agent afterwards so it loads the MCP tool and the skill.
 ## Usage
 
 ```sh
-chat-text --check                                                # background Chrome and sign-in state; sends nothing
-printf '%s\n' 'Reply with exactly OK.' | chat-text --stdin       # new chat
-printf '%s\n' 'Continue from there.' | chat-text --stdin --conversation <ID>   # follow-up
+gpt-chat --check                                                # background Chrome and sign-in state; sends nothing
+printf '%s\n' 'Reply with exactly OK.' | gpt-chat --stdin       # new chat
+printf '%s\n' 'Continue from there.' | gpt-chat --stdin --conversation <ID>   # follow-up
 ```
 
 The reply goes to stdout and `conversation_id` to stderr.

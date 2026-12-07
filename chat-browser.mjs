@@ -398,7 +398,7 @@ export async function ask(page, prompt) {
       // then ask the person. Never reload or retry.
       challengeSince ||= Date.now();
       if (Date.now() - challengeSince > 15_000) {
-        const notice = "ChatGPT needs a Cloudflare human check. Run chat-text --setup to show the window and tick it; waiting up to three minutes.";
+        const notice = "ChatGPT needs a Cloudflare human check. Run gpt-chat --setup to show the window and tick it; waiting up to three minutes.";
         hidingPaused = true;
         if (mac && !keepVisible) await notify(notice);
         else await showWindow(page);
@@ -419,7 +419,7 @@ export async function ask(page, prompt) {
   }
   if (!(await account.isVisible())) {
     // Never sign in automatically: repeated sign-ins trip Cloudflare's risk checks.
-    throw new Error("ChatGPT is signed out in the background Chrome. Sign in there yourself once (run chat-text --setup to open it). Agents must not sign in for the user. No prompt was sent.");
+    throw new Error("ChatGPT is signed out in the background Chrome. Sign in there yourself once (run gpt-chat --setup to open it). Agents must not sign in for the user. No prompt was sent.");
   }
   await selectChat(page);
   await composer.waitFor({ timeout: 15_000 });

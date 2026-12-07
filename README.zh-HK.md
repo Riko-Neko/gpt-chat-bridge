@@ -14,14 +14,14 @@
 
 Agent 會自己做晒以下幾步：
 - clone 去 `~/.local/share/gpt-chat-bridge/app`；
-- 行 `install.sh`，裝好依賴、`chat-text` 指令、技能（skill）同 MCP 服務；
-- 用 `chat-text --check` 確認狀態。
+- 行 `install.sh`，裝好依賴、`gpt-chat` 指令、技能（skill）同 MCP 服務；
+- 用 `gpt-chat --check` 確認狀態。
 
-唯一要你親手做嘅係**第一次登入**：行 `chat-text --setup`，喺彈出嚟嘅 Chrome 登入 ChatGPT、揀返普通 Chat，跟住由佢喺背景一直開住。Agent 唔會、亦都唔應該幫你登入。
+唯一要你親手做嘅係**第一次登入**：行 `gpt-chat --setup`，喺彈出嚟嘅 Chrome 登入 ChatGPT、揀返普通 Chat，跟住由佢喺背景一直開住。Agent 唔會、亦都唔應該幫你登入。
 
 ## 功能
 
-- **MCP 工具 `chat_text(prompt, conversation_id=None)`，另外有 `chat-text` 指令。** 裝完唔使重啟 agent，已經可以直接用指令。
+- **MCP 工具 `gpt_chat(prompt, conversation_id=None)`，另外有 `gpt-chat` 指令。** 裝完唔使重啟 agent，已經可以直接用指令。
 - **續傾。** 回覆尾會附 `[conversation_id: …]`，將佢傳返去就喺同一個對話度繼續，ChatGPT 睇得到之前講過嘅嘢。
 - **成個答完先讀。** 等 ChatGPT 將嗰輪標記做完成、出咗最終回覆先讀，唔係定時截取。每次最長等大約 380 秒。
 - **輸出 Markdown。** 寫作區塊同程式碼區塊用 ChatGPT 自己「複製」掣嗰份原文；標題、清單編號、表格、連結同公式會由頁面結構還原，介面標籤同按鈕會略過。
@@ -35,7 +35,7 @@ Agent 會自己做晒以下幾步：
   - 用 `--no-startup-window` 開，喺背景開分頁；
   - 視窗搬去畫面外，再開焦點模擬，頁面照常繪製、撳掣穩陣送到；
   - call 嘅期間如果 Chrome 搶咗焦點，即刻還返畀你用緊嘅 app。
-- **永遠唔會自動登入。** 工具永遠唔會自動登入、唔會重載驗證頁、唔會重試，因為不斷登入會觸發 Cloudflare 風控。未登入就直接報錯。遇到「請驗證你係真人」嗰陣，macOS 上只會出系統通知；你行 `chat-text --setup` 剔返個格就得，工具最多等三分鐘。
+- **永遠唔會自動登入。** 工具永遠唔會自動登入、唔會重載驗證頁、唔會重試，因為不斷登入會觸發 Cloudflare 風控。未登入就直接報錯。遇到「請驗證你係真人」嗰陣，macOS 上只會出系統通知；你行 `gpt-chat --setup` 剔返個格就得，工具最多等三分鐘。
 
 ## 手動安裝
 
@@ -47,13 +47,13 @@ Agent 會自己做晒以下幾步：
 ```sh
 git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
 ~/.local/share/gpt-chat-bridge/app/install.sh
-chat-text --setup        # 第一次：喺彈出嚟嘅視窗親手登入
+gpt-chat --setup        # 第一次：喺彈出嚟嘅視窗親手登入
 ```
 
 `install.sh` 會自動認出 Codex 同 Claude Code：
-- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.chat_text]`，並設 `tool_timeout_sec = 440`。原本個檔會備份做 `config.toml.gpt-chat-bridge.bak`。
+- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.gpt_chat]`，並設 `tool_timeout_sec = 440`。原本個檔會備份做 `config.toml.gpt-chat-bridge.bak`。
 - **Claude Code：** 用 `claude mcp add --scope user` 登記。
-- **技能：** 複製去 `~/.codex/skills/chat-text` 同 `~/.claude/skills/chat-text`。
+- **技能：** 複製去 `~/.codex/skills/gpt-chat` 同 `~/.claude/skills/gpt-chat`。
 
 可選參數：`--no-codex`、`--no-claude`、`--no-skill`、`--no-mcp`。
 
@@ -68,9 +68,9 @@ git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-c
 ## 用法
 
 ```sh
-chat-text --check                                                   # 背景 Chrome 同登入狀態，乜都唔會發
-printf '%s\n' '淨係覆 OK。' | chat-text --stdin                       # 開新對話
-printf '%s\n' '接住上一條繼續。' | chat-text --stdin --conversation <ID>   # 續傾
+gpt-chat --check                                                   # 背景 Chrome 同登入狀態，乜都唔會發
+printf '%s\n' '淨係覆 OK。' | gpt-chat --stdin                       # 開新對話
+printf '%s\n' '接住上一條繼續。' | gpt-chat --stdin --conversation <ID>   # 續傾
 ```
 
 回覆寫去 stdout，`conversation_id` 寫去 stderr。

@@ -2,12 +2,12 @@
 # Install or update gpt-chat-bridge for coding agents. Safe to re-run.
 #   ./install.sh              install the CLI, the skill and the MCP server for every agent found
 #   ./install.sh --uninstall  remove them again (the browser profile is kept)
-# The tool never signs in to ChatGPT. The person signs in once with `chat-text --setup`.
+# The tool never signs in to ChatGPT. The person signs in once with `gpt-chat --setup`.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-server="chat_text"
-skill="chat-text"
+server="gpt_chat"
+skill="gpt-chat"
 begin="# >>> gpt-chat-bridge (managed by install.sh; re-run it to update)"
 end="# <<< gpt-chat-bridge"
 bin_dir="${CHAT_TOOL_BIN_DIR:-$HOME/.local/bin}"
@@ -121,8 +121,8 @@ PY
 uv_bin="${CHAT_TOOL_UV:-$(command -v uv || true)}"
 
 if [ "$uninstall" = 1 ]; then
-  link="$bin_dir/chat-text"
-  if [ -L "$link" ] && [ "$(readlink "$link")" = "$root/bin/chat-text" ]; then rm "$link"; say "removed $link"; fi
+  link="$bin_dir/gpt-chat"
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$root/bin/gpt-chat" ]; then rm "$link"; say "removed $link"; fi
   while IFS= read -r dir; do
     if ours "$dir"; then rm -rf "$dir"; say "removed $dir"; fi
   done < <(skill_dirs)
@@ -163,16 +163,16 @@ say "Installing dependencies in $root"
 "$uv_bin" run --quiet --script "$root/chat-tool.py" --help >/dev/null
 
 mkdir -p "$bin_dir"
-link="$bin_dir/chat-text"
+link="$bin_dir/gpt-chat"
 if [ -e "$link" ] && [ ! -L "$link" ]; then
-  warn "$link exists and is not a link; left unchanged. Run $root/bin/chat-text directly."
+  warn "$link exists and is not a link; left unchanged. Run $root/bin/gpt-chat directly."
 else
-  ln -sfn "$root/bin/chat-text" "$link"
+  ln -sfn "$root/bin/gpt-chat" "$link"
   say "linked $link"
 fi
 case ":$PATH:" in
   *":$bin_dir:"*) ;;
-  *) warn "$bin_dir is not on PATH; add it, or call $root/bin/chat-text." ;;
+  *) warn "$bin_dir is not on PATH; add it, or call $root/bin/gpt-chat." ;;
 esac
 
 if [ "$want_skill" = 1 ]; then
@@ -194,18 +194,18 @@ if [ "$want_mcp" = 1 ]; then
         "$uv_bin" run --quiet --script "$root/chat-tool.py" >/dev/null
       say "registered MCP server $server in Claude Code (user scope)"
     else
-      warn "claude CLI not found; Claude Code gets the skill only (the skill uses the chat-text command)."
+      warn "claude CLI not found; Claude Code gets the skill only (the skill uses the gpt-chat command)."
     fi
   fi
 fi
 
 say ""
-"$root/bin/chat-text" --check || true
+"$root/bin/gpt-chat" --check || true
 cat <<EOF
 
 Installed. Next steps:
   1. Restart the agent (Codex / Claude Code) so it loads the skill and the MCP server.
-     Until then, agents can already use the command: printf '%s\n' 'Reply OK.' | chat-text --stdin
-  2. If ChatGPT is not signed in yet, the PERSON runs: chat-text --setup
+     Until then, agents can already use the command: printf '%s\n' 'Reply OK.' | gpt-chat --stdin
+  2. If ChatGPT is not signed in yet, the PERSON runs: gpt-chat --setup
      and signs in once in the window that opens. Agents must never sign in for the user.
 EOF
