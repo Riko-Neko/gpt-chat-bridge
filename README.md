@@ -105,6 +105,12 @@ printf '%s\n' '接著上一則繼續。' | gpt-chat --stdin --conversation <ID> 
 
 解除安裝會移除指令連結、技能和 MCP 註冊，但保留瀏覽器設定檔（也就是登入狀態）。如果不再需要，請自行刪除 `~/.local/share/gpt-chat-bridge`。
 
+## 開發者
+
+- [Riko-Neko](https://github.com/Riko-Neko)：專案發起與維護
+- Claude（Anthropic，透過 Claude Code）：瀏覽器橋接、背景視窗處理、安裝程式與文件
+- Codex（OpenAI）：初版實作與 MCP 工具雛形
+
 ## 致謝
 
 視窗隱藏和焦點處理參考了 [steipete/oracle](https://github.com/steipete/oracle)。

@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Let coding agents ask ordinary ChatGPT (web Chat) through a background Chrome.",
+  "author": "Riko-Neko (https://github.com/Riko-Neko)",
+  "contributors": [
+    "Claude (Anthropic, via Claude Code)",
+    "Codex (OpenAI)"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=20"

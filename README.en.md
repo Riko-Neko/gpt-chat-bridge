@@ -130,6 +130,12 @@ The reply goes to stdout and `conversation_id` to stderr.
 
 This removes the command link, the skills and the MCP registrations, but keeps the browser profile, which holds your sign-in. Delete `~/.local/share/gpt-chat-bridge` yourself if you no longer need it.
 
+## Developers
+
+- [Riko-Neko](https://github.com/Riko-Neko): project owner and maintainer
+- Claude (Anthropic, via Claude Code): browser bridge, background window handling, installer and docs
+- Codex (OpenAI): first implementation and the original MCP tool
+
 ## Credits
 
 The window hiding and focus handling follow [steipete/oracle](https://github.com/steipete/oracle).
