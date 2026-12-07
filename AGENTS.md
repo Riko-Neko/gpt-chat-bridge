@@ -12,15 +12,15 @@ You were probably given this repository's link and asked to install it. Follow t
 ## 2. Clone to a stable place
 
 ```sh
-git clone https://github.com/Riko-Neko/chat-text-bridge.git ~/.local/share/chat-text-bridge/app
+git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
 ```
 
-The install points at this directory, so do not clone it into a temporary folder. If it already exists, update it instead: `git -C ~/.local/share/chat-text-bridge/app pull --ff-only`.
+The install points at this directory, so do not clone it into a temporary folder. If it already exists, update it instead: `git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only`.
 
 ## 3. Run the installer
 
 ```sh
-~/.local/share/chat-text-bridge/app/install.sh
+~/.local/share/gpt-chat-bridge/app/install.sh
 ```
 
 The installer is safe to re-run, and does the following:

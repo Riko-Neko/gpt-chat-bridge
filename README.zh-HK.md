@@ -1,4 +1,4 @@
-# chat-text-bridge
+# gpt-chat-bridge
 
 [国语](README.md) · **粵語** · [English](README.en.md)
 
@@ -10,10 +10,10 @@
 
 將下面呢句發畀你嘅 agent：
 
-> 安裝 https://github.com/Riko-Neko/chat-text-bridge ，跟住 repo 入面 AGENTS.md 嘅步驟做。
+> 安裝 https://github.com/Riko-Neko/gpt-chat-bridge ，跟住 repo 入面 AGENTS.md 嘅步驟做。
 
 Agent 會自己做晒以下幾步：
-- clone 去 `~/.local/share/chat-text-bridge/app`；
+- clone 去 `~/.local/share/gpt-chat-bridge/app`；
 - 行 `install.sh`，裝好依賴、`chat-text` 指令、技能（skill）同 MCP 服務；
 - 用 `chat-text --check` 確認狀態。
 
@@ -30,7 +30,7 @@ Agent 會自己做晒以下幾步：
 
 ## 點樣運作
 
-- **一個長駐背景嘅 Chrome。** 用專用設定檔 `~/.local/share/chat-text-bridge/profile`，第一次 call 或者 `--setup` 嗰陣開，之後一直保持登入同 Cloudflare 驗證狀態。每次 call 只係經本機除錯埠（`127.0.0.1:9333`）連入去，用完就斷開，Chrome 本身唔會閂。
+- **一個長駐背景嘅 Chrome。** 用專用設定檔 `~/.local/share/gpt-chat-bridge/profile`，第一次 call 或者 `--setup` 嗰陣開，之後一直保持登入同 Cloudflare 驗證狀態。每次 call 只係經本機除錯埠（`127.0.0.1:9333`）連入去，用完就斷開，Chrome 本身唔會閂。
 - **唔會阻住你做嘢。** 視窗處理跟 [Oracle](https://github.com/steipete/oracle) 嘅做法：
   - 用 `--no-startup-window` 開，喺背景開分頁；
   - 視窗搬去畫面外，再開焦點模擬，頁面照常繪製、撳掣穩陣送到；
@@ -45,13 +45,13 @@ Agent 會自己做晒以下幾步：
 - Node.js 20+ 同 [uv](https://docs.astral.sh/uv/)（`brew install node uv`）。
 
 ```sh
-git clone https://github.com/Riko-Neko/chat-text-bridge.git ~/.local/share/chat-text-bridge/app
-~/.local/share/chat-text-bridge/app/install.sh
+git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
+~/.local/share/gpt-chat-bridge/app/install.sh
 chat-text --setup        # 第一次：喺彈出嚟嘅視窗親手登入
 ```
 
 `install.sh` 會自動認出 Codex 同 Claude Code：
-- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.chat_text]`，並設 `tool_timeout_sec = 440`。原本個檔會備份做 `config.toml.chat-text-bridge.bak`。
+- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.chat_text]`，並設 `tool_timeout_sec = 440`。原本個檔會備份做 `config.toml.gpt-chat-bridge.bak`。
 - **Claude Code：** 用 `claude mcp add --scope user` 登記。
 - **技能：** 複製去 `~/.codex/skills/chat-text` 同 `~/.claude/skills/chat-text`。
 
@@ -60,7 +60,7 @@ chat-text --setup        # 第一次：喺彈出嚟嘅視窗親手登入
 個腳本可以重複行，更新嗰陣咁做：
 
 ```sh
-git -C ~/.local/share/chat-text-bridge/app pull --ff-only && ~/.local/share/chat-text-bridge/app/install.sh
+git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-chat-bridge/app/install.sh
 ```
 
 裝完要重啟 agent，佢先會載入 MCP 工具同技能。
@@ -100,10 +100,10 @@ printf '%s\n' '接住上一條繼續。' | chat-text --stdin --conversation <ID>
 ## 解除安裝
 
 ```sh
-~/.local/share/chat-text-bridge/app/install.sh --uninstall
+~/.local/share/gpt-chat-bridge/app/install.sh --uninstall
 ```
 
-解除安裝會移除指令連結、技能同 MCP 登記，但保留瀏覽器設定檔（即係登入狀態）。唔再需要嘅話，自己刪咗 `~/.local/share/chat-text-bridge`。
+解除安裝會移除指令連結、技能同 MCP 登記，但保留瀏覽器設定檔（即係登入狀態）。唔再需要嘅話，自己刪咗 `~/.local/share/gpt-chat-bridge`。
 
 ## 鳴謝
 

@@ -1,4 +1,4 @@
-# chat-text-bridge
+# gpt-chat-bridge
 
 [国语](README.md) · [粵語](README.zh-HK.md) · **English**
 
@@ -10,11 +10,11 @@ Codex CLI signed in with a ChatGPT account cannot reach the Chat tab's model: `c
 
 Send your agent this sentence:
 
-> Install https://github.com/Riko-Neko/chat-text-bridge by following the steps in its AGENTS.md.
+> Install https://github.com/Riko-Neko/gpt-chat-bridge by following the steps in its AGENTS.md.
 
 The agent then does the following:
 
-- clones the repository to `~/.local/share/chat-text-bridge/app`;
+- clones the repository to `~/.local/share/gpt-chat-bridge/app`;
 - runs `install.sh`, which sets up the dependencies, the `chat-text` command, the skill and the MCP server;
 - confirms the state with `chat-text --check`.
 
@@ -42,7 +42,7 @@ The agent does not, and must not, sign in for you.
 
 ### One long-lived background Chrome
 
-- It uses a dedicated profile, `~/.local/share/chat-text-bridge/profile`.
+- It uses a dedicated profile, `~/.local/share/gpt-chat-bridge/profile`.
 - It starts on the first call or on `--setup`, then stays running so your sign-in and Cloudflare clearance persist.
 - Each call attaches over the local debugging port (`127.0.0.1:9333`) and detaches when done. Chrome itself keeps running.
 
@@ -69,14 +69,14 @@ You need:
 - Node.js 20+ and [uv](https://docs.astral.sh/uv/) (`brew install node uv`).
 
 ```sh
-git clone https://github.com/Riko-Neko/chat-text-bridge.git ~/.local/share/chat-text-bridge/app
-~/.local/share/chat-text-bridge/app/install.sh
+git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
+~/.local/share/gpt-chat-bridge/app/install.sh
 chat-text --setup        # first time only: sign in yourself in the window that opens
 ```
 
 `install.sh` detects Codex and Claude Code:
 
-- **Codex:** it writes a marked `[mcp_servers.chat_text]` block with `tool_timeout_sec = 440` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.chat-text-bridge.bak`.
+- **Codex:** it writes a marked `[mcp_servers.chat_text]` block with `tool_timeout_sec = 440` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.gpt-chat-bridge.bak`.
 - **Claude Code:** it registers the server with `claude mcp add --scope user`.
 - **Skill:** it copies the skill to `~/.codex/skills/chat-text` and `~/.claude/skills/chat-text`.
 
@@ -85,7 +85,7 @@ Options: `--no-codex`, `--no-claude`, `--no-skill`, `--no-mcp`.
 The installer is safe to re-run. To update:
 
 ```sh
-git -C ~/.local/share/chat-text-bridge/app pull --ff-only && ~/.local/share/chat-text-bridge/app/install.sh
+git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-chat-bridge/app/install.sh
 ```
 
 Restart the agent afterwards so it loads the MCP tool and the skill.
@@ -125,10 +125,10 @@ The reply goes to stdout and `conversation_id` to stderr.
 ## Uninstall
 
 ```sh
-~/.local/share/chat-text-bridge/app/install.sh --uninstall
+~/.local/share/gpt-chat-bridge/app/install.sh --uninstall
 ```
 
-This removes the command link, the skills and the MCP registrations, but keeps the browser profile, which holds your sign-in. Delete `~/.local/share/chat-text-bridge` yourself if you no longer need it.
+This removes the command link, the skills and the MCP registrations, but keeps the browser profile, which holds your sign-in. Delete `~/.local/share/gpt-chat-bridge` yourself if you no longer need it.
 
 ## Credits
 

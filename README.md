@@ -1,4 +1,4 @@
-# chat-text-bridge
+# gpt-chat-bridge
 
 **国语** · [粤语](README.zh-HK.md) · [English](README.en.md)
 
@@ -10,10 +10,10 @@
 
 把下面这句话发给你的 agent：
 
-> 安装 https://github.com/Riko-Neko/chat-text-bridge ，按仓库里 AGENTS.md 的步骤做。
+> 安装 https://github.com/Riko-Neko/gpt-chat-bridge ，按仓库里 AGENTS.md 的步骤做。
 
 Agent 会自己完成以下几步：
-- clone 到 `~/.local/share/chat-text-bridge/app`；
+- clone 到 `~/.local/share/gpt-chat-bridge/app`；
 - 运行 `install.sh`，装好依赖、`chat-text` 命令、技能（skill）和 MCP 服务；
 - 用 `chat-text --check` 确认状态。
 
@@ -30,7 +30,7 @@ Agent 会自己完成以下几步：
 
 ## 工作方式
 
-- **一个常驻后台的 Chrome。** 使用专用配置 `~/.local/share/chat-text-bridge/profile`，第一次调用或 `--setup` 时启动，之后一直保持登录和 Cloudflare 验证状态。每次调用只通过本机调试端口（`127.0.0.1:9333`）接入，用完就断开，Chrome 本身不退出。
+- **一个常驻后台的 Chrome。** 使用专用配置 `~/.local/share/gpt-chat-bridge/profile`，第一次调用或 `--setup` 时启动，之后一直保持登录和 Cloudflare 验证状态。每次调用只通过本机调试端口（`127.0.0.1:9333`）接入，用完就断开，Chrome 本身不退出。
 - **不打扰你。** 窗口处理沿用 [Oracle](https://github.com/steipete/oracle) 的做法：
   - 以 `--no-startup-window` 启动，在后台创建标签页；
   - 窗口移到屏幕外，并开启焦点模拟，页面照常渲染、点击可靠送达；
@@ -45,13 +45,13 @@ Agent 会自己完成以下几步：
 - Node.js 20+ 和 [uv](https://docs.astral.sh/uv/)（`brew install node uv`）。
 
 ```sh
-git clone https://github.com/Riko-Neko/chat-text-bridge.git ~/.local/share/chat-text-bridge/app
-~/.local/share/chat-text-bridge/app/install.sh
+git clone https://github.com/Riko-Neko/gpt-chat-bridge.git ~/.local/share/gpt-chat-bridge/app
+~/.local/share/gpt-chat-bridge/app/install.sh
 chat-text --setup        # 第一次：在弹出的窗口里亲手登录
 ```
 
 `install.sh` 会自动识别 Codex 和 Claude Code：
-- **Codex：** 在 `~/.codex/config.toml` 写入带标记的 `[mcp_servers.chat_text]`，并设 `tool_timeout_sec = 440`。原文件会备份为 `config.toml.chat-text-bridge.bak`。
+- **Codex：** 在 `~/.codex/config.toml` 写入带标记的 `[mcp_servers.chat_text]`，并设 `tool_timeout_sec = 440`。原文件会备份为 `config.toml.gpt-chat-bridge.bak`。
 - **Claude Code：** 用 `claude mcp add --scope user` 注册。
 - **技能：** 复制到 `~/.codex/skills/chat-text` 和 `~/.claude/skills/chat-text`。
 
@@ -60,7 +60,7 @@ chat-text --setup        # 第一次：在弹出的窗口里亲手登录
 脚本可以重复运行，更新时这样做：
 
 ```sh
-git -C ~/.local/share/chat-text-bridge/app pull --ff-only && ~/.local/share/chat-text-bridge/app/install.sh
+git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-chat-bridge/app/install.sh
 ```
 
 装完要重启 agent，它才会加载 MCP 工具和技能。
@@ -100,10 +100,10 @@ printf '%s\n' '接着上一条继续。' | chat-text --stdin --conversation <ID>
 ## 卸载
 
 ```sh
-~/.local/share/chat-text-bridge/app/install.sh --uninstall
+~/.local/share/gpt-chat-bridge/app/install.sh --uninstall
 ```
 
-卸载会移除命令链接、技能和 MCP 注册，但保留浏览器配置（即登录状态）。如果不再需要，手动删除 `~/.local/share/chat-text-bridge`。
+卸载会移除命令链接、技能和 MCP 注册，但保留浏览器配置（即登录状态）。如果不再需要，手动删除 `~/.local/share/gpt-chat-bridge`。
 
 ## 致谢
 

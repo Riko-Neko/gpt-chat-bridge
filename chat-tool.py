@@ -15,7 +15,7 @@ import sys
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-mcp = FastMCP("chat-text-bridge")
+mcp = FastMCP("gpt-chat-bridge")
 TIMEOUT_SECONDS = 420
 
 

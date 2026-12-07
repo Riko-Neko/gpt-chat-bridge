@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update chat-text-bridge for coding agents. Safe to re-run.
+# Install or update gpt-chat-bridge for coding agents. Safe to re-run.
 #   ./install.sh              install the CLI, the skill and the MCP server for every agent found
 #   ./install.sh --uninstall  remove them again (the browser profile is kept)
 # The tool never signs in to ChatGPT. The person signs in once with `chat-text --setup`.
@@ -8,8 +8,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 server="chat_text"
 skill="chat-text"
-begin="# >>> chat-text-bridge (managed by install.sh; re-run it to update)"
-end="# <<< chat-text-bridge"
+begin="# >>> gpt-chat-bridge (managed by install.sh; re-run it to update)"
+end="# <<< gpt-chat-bridge"
 bin_dir="${CHAT_TOOL_BIN_DIR:-$HOME/.local/bin}"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
 claude_home="$HOME/.claude"
@@ -59,7 +59,7 @@ if [ "$want_claude" = auto ]; then
   if [ -d "$claude_home" ] || [ -n "$claude_bin" ]; then want_claude=1; else want_claude=0; fi
 fi
 
-ours() { [ -f "$1/SKILL.md" ] && grep -q "chat-text-bridge" "$1/SKILL.md"; }
+ours() { [ -f "$1/SKILL.md" ] && grep -q "gpt-chat-bridge" "$1/SKILL.md"; }
 
 skill_dirs() {
   [ "$want_codex" = 1 ] && printf '%s\n' "$codex_home/skills/$skill"
@@ -85,7 +85,7 @@ if begin.strip() in (line.strip() for line in lines):
     start = next(i for i, line in enumerate(lines) if line.strip() == begin.strip())
     stop = next((i for i in range(start, len(lines)) if lines[i].strip() == end.strip()), None)
     if stop is None:
-        sys.exit(f"{config}: found the chat-text-bridge start marker without its end marker; fix it by hand.")
+        sys.exit(f"{config}: found the gpt-chat-bridge start marker without its end marker; fix it by hand.")
     del lines[start:stop + 1]
     while start < len(lines) and not lines[start].strip():
         del lines[start]
@@ -112,7 +112,7 @@ if action == "add":
     block.append(end)
     text = text.rstrip("\n") + ("\n\n" if text.strip() else "") + "\n".join(block) + "\n"
 tomllib.loads(text)  # Refuse to write a config Codex could not read.
-shutil.copy2(path, path.with_name(path.name + ".chat-text-bridge.bak"))
+shutil.copy2(path, path.with_name(path.name + ".gpt-chat-bridge.bak"))
 path.write_text(text)
 print(f"{'registered' if action == 'add' else 'removed'} MCP server {server} in {config}")
 PY
@@ -132,7 +132,7 @@ if [ "$uninstall" = 1 ]; then
   if [ "$want_claude" = 1 ] && [ -n "$claude_bin" ]; then
     "$claude_bin" mcp remove --scope user "$server" >/dev/null 2>&1 && say "removed MCP server $server from Claude Code" || true
   fi
-  say "Done. The signed-in browser profile is kept in ~/.local/share/chat-text-bridge; delete it yourself if you no longer need it."
+  say "Done. The signed-in browser profile is kept in ~/.local/share/gpt-chat-bridge; delete it yourself if you no longer need it."
   exit 0
 fi
 

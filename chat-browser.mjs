@@ -11,7 +11,7 @@ import { chromium } from "playwright-core";
 // detaches. On macOS that Chrome stays hidden and never takes focus.
 // The tool never signs in, never reloads a check page, and never retries.
 const profile = process.env.CHAT_TOOL_PROFILE
-  ?? join(homedir(), ".local", "share", "chat-text-bridge", "profile");
+  ?? join(homedir(), ".local", "share", "gpt-chat-bridge", "profile");
 const chrome = process.env.CHAT_TOOL_CHROME_PATH;
 const port = Number(process.env.CHAT_TOOL_PORT ?? 9333);
 const endpoint = `http://127.0.0.1:${port}`;

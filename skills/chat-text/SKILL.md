@@ -1,11 +1,11 @@
 ---
 name: chat-text
-description: Ask ordinary ChatGPT (the web Chat tab, on the user's own ChatGPT subscription) for drafting, rewriting, synthesis, critique or a second opinion, and get its reply back as Markdown. Use when the user asks to "ask ChatGPT", "let GPT write/review this", or wants ChatGPT Chat's writing rather than your own. Supports multi-turn follow-ups in the same chat. Installed by chat-text-bridge.
+description: Ask ordinary ChatGPT (the web Chat tab, on the user's own ChatGPT subscription) for drafting, rewriting, synthesis, critique or a second opinion, and get its reply back as Markdown. Use when the user asks to "ask ChatGPT", "let GPT write/review this", or wants ChatGPT Chat's writing rather than your own. Supports multi-turn follow-ups in the same chat. Installed by gpt-chat-bridge.
 ---
 
 # chat-text: ask ordinary ChatGPT
 
-chat-text-bridge drives a long-lived background Chrome that is signed in to chatgpt.com with the user's own account. Each call opens (or continues) a normal ChatGPT **Chat** conversation at the **High** intelligence level, waits until ChatGPT marks the reply complete, and returns it as Markdown.
+gpt-chat-bridge drives a long-lived background Chrome that is signed in to chatgpt.com with the user's own account. Each call opens (or continues) a normal ChatGPT **Chat** conversation at the **High** intelligence level, waits until ChatGPT marks the reply complete, and returns it as Markdown.
 
 ## How to call it
 
