@@ -1,8 +1,8 @@
 import { execFile, spawn } from "node:child_process";
-import { access, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { constants } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
@@ -386,7 +386,113 @@ function sessionMarkers(page) {
   return { login, account };
 }
 
-export async function ask(page, prompt) {
+// Attachments go through the composer's own hidden file input, so no system file
+// dialog opens. ChatGPT drops some files silently (an empty file, for one) and
+// renames duplicates, so success is judged by count. A file is ready once its
+// "processing" status is gone; ChatGPT's own send button must be enabled too
+// (ChatGPT holds a sent message until processing ends). Processing sometimes
+// stalls on one file, so a file still processing after 30 s is re-added once.
+// Call this after the prompt is in the composer.
+async function clearAttachments(page) {
+  await page.locator("[data-chatgpt-composer] [data-composer-attachments] button[aria-label]:not([aria-keyshortcuts])")
+    .evaluateAll((buttons) => buttons.forEach((button) => button.click())).catch(() => {});
+}
+
+// Typed newlines can submit: when ChatGPT has restored a draft, a newline typed
+// into the composer acts as Enter. A paste inserts newlines as text, so the
+// prompt goes in as one paste and is checked before anything is sent.
+async function writePrompt(page, box, prompt) {
+  await box.fill("");
+  await box.evaluate((node, text) => {
+    node.focus();
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    node.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, prompt);
+  await page.waitForTimeout(300);
+  const flat = (text) => text.replace(/\s+/g, "");
+  if (flat(await box.innerText().catch(() => "")) !== flat(prompt)) {
+    await clearPrompt(page);
+    throw new Error("Could not place the prompt in the ChatGPT composer. No prompt was sent.");
+  }
+}
+
+// Empty the prompt box after a failed attempt so no stale draft lingers.
+async function clearPrompt(page) {
+  const box = page.locator('[data-chatgpt-composer] [role="textbox"][contenteditable="true"]').first();
+  await box.fill("").catch(() => {});
+  if ((await box.innerText().catch(() => "")).trim()) {
+    await box.press("ControlOrMeta+a").catch(() => {});
+    await box.press("Backspace").catch(() => {});
+  }
+}
+
+async function attach(page, files) {
+  const composer = page.locator("[data-chatgpt-composer]").first();
+  const area = composer.locator("[data-composer-attachments]");
+  const submit = composer.locator('button[type="submit"]');
+  const clear = () => clearAttachments(page);
+  if (!files.length) return;
+  const megabytes = (await Promise.all(files.map(async (file) => (await stat(file)).size)))
+    .reduce((sum, size) => sum + size, 0) / 2 ** 20;
+  const started = Date.now();
+  const deadline = started + Math.min(180_000, 90_000 + megabytes * 3_000);
+  let reAdded = false;
+  let lastAdded = started;
+  const fail = async (reason) => {
+    const notices = await page.locator('[data-sonner-toast], [role="alert"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent.trim()).filter(Boolean)).catch(() => []);
+    await clear();
+    await clearPrompt(page);
+    throw new Error(`${reason}${notices.length ? ` ChatGPT said: ${notices.join(" / ")}` : ""} No prompt was sent.`);
+  };
+  await composer.locator('input[type="file"]:not([accept])').first().setInputFiles(files);
+  let readyChecks = 0;
+  for (;;) {
+    const { tiles, busy } = await area.evaluate((node) => ({
+      tiles: node.querySelectorAll("button[aria-label]:not([aria-keyshortcuts])").length,
+      busy: [...node.querySelectorAll('[role="status"]')].map((status) => status.getAttribute("aria-label") || "a file"),
+    })).catch(() => ({ tiles: 0, busy: [] }));
+    // Ready only when the count matches, nothing is processing, and send stays enabled.
+    readyChecks = tiles === files.length && !busy.length && await submit.isEnabled().catch(() => false)
+      ? readyChecks + 1 : 0;
+    if (readyChecks >= 3) return;
+    if (tiles > files.length) await fail("Unexpected extra attachments appeared in the composer.");
+    if (busy.length && !reAdded && Date.now() - started > 30_000) {
+      reAdded = true;
+      // Remove each stalled tile (its status names the original file) and add it again.
+      const names = await area.evaluate((node, known) => {
+        const removed = [];
+        for (const status of node.querySelectorAll('[role="status"]')) {
+          const name = known.find((file) => (status.getAttribute("aria-label") || "").includes(file));
+          let tile = status.parentElement;
+          while (tile && tile !== node && !tile.querySelector("button[aria-label]:not([aria-keyshortcuts])")) {
+            tile = tile.parentElement;
+          }
+          if (!name || !tile || tile === node) continue;
+          tile.querySelector("button[aria-label]:not([aria-keyshortcuts])").click();
+          removed.push(name);
+        }
+        return removed;
+      }, files.map((file) => basename(file))).catch(() => []);
+      const again = names.map((name) => files.find((file) => basename(file) === name)).filter(Boolean);
+      if (again.length) {
+        await page.waitForTimeout(800);
+        await composer.locator('input[type="file"]:not([accept])').first().setInputFiles(again);
+        lastAdded = Date.now();
+      }
+    }
+    if (tiles < files.length && !busy.length && Date.now() - lastAdded > 8_000) {
+      await fail(`ChatGPT accepted ${tiles} of ${files.length} files (unsupported, empty or over the limit).`);
+    }
+    if (Date.now() > deadline) {
+      await fail(`The attachments did not finish uploading in time${busy.length ? ` (still: ${busy.join(", ")})` : ""}.`);
+    }
+    await page.waitForTimeout(500);
+  }
+}
+
+export async function ask(page, prompt, files = []) {
   const { login, account } = sessionMarkers(page);
   const composer = page.locator('[data-chatgpt-composer] [role="textbox"][contenteditable="true"]').first();
   const ready = account.or(login).first();
@@ -428,8 +534,36 @@ export async function ask(page, prompt) {
   const lastId = async () => page.locator(finalReply).last()
     .getAttribute("data-chatgpt-search-message-ids", { timeout: 1_000 }).catch(() => null);
   const before = await lastId();
-  await composer.fill(prompt);
+  // Anything sent before the click below would be premature; watch for it.
+  let early = false;
+  const watch = (request) => {
+    if (request.method() === "POST" && /\/backend-api\/(f\/)?conversation(\?|$)/.test(request.url())) early = true;
+  };
+  page.on("request", watch);
+  // Leftover draft attachments would be sent along, so clear them every time.
+  await clearAttachments(page);
+  try {
+    await writePrompt(page, composer, prompt.trimEnd());
+    await attach(page, files);
+  } finally {
+    page.off("request", watch);
+  }
+  if (early) {
+    throw new Error("ChatGPT sent the message before the tool clicked Send, so attachments or text may be"
+      + " incomplete. Check the latest chat in ChatGPT before retrying.");
+  }
   await page.locator('[data-chatgpt-composer] button[type="submit"]').click({ timeout: 15_000 });
+  // ChatGPT empties the composer once it accepts the message. If it does not, the
+  // click was swallowed or ChatGPT is holding the message; clear it and stop.
+  const sentBy = Date.now() + 30_000;
+  while ((await composer.innerText().catch(() => "")).trim()) {
+    if (Date.now() > sentBy) {
+      await clearAttachments(page);
+      await clearPrompt(page);
+      throw new Error("ChatGPT did not accept the message (it stayed in the composer). No prompt was sent.");
+    }
+    await page.waitForTimeout(500);
+  }
 
   // Only a finalized, new assistant turn is returned. A long pause is not completion.
   const finished = page.locator('[data-talvt-turn-state="complete"]')
@@ -500,6 +634,14 @@ async function main() {
   if (!prompt.trim()) throw new Error("A nonempty text prompt is required.");
   const resume = process.argv[3];
   if (resume && !conversationId.test(resume)) throw new Error("The conversation ID is malformed.");
+  // chat-tool.py validates and passes attachment paths as a JSON list.
+  const files = JSON.parse(process.env.CHAT_TOOL_FILES || "[]");
+  if (!Array.isArray(files) || files.some((file) => typeof file !== "string" || !isAbsolute(file))) {
+    throw new Error("Attachments must be a list of absolute file paths. No prompt was sent.");
+  }
+  for (const file of files) {
+    if (!(await stat(file).catch(() => null))?.isFile()) throw new Error(`Not a readable file: ${file}. No prompt was sent.`);
+  }
 
   await acquireLock();
   let browser;
@@ -516,7 +658,7 @@ async function main() {
     if (resume && !page.url().includes(resume)) {
       throw new Error(`Conversation ${resume} was not found in this account. No prompt was sent.`);
     }
-    console.log(JSON.stringify(await ask(page, prompt)));
+    console.log(JSON.stringify(await ask(page, prompt, files)));
     await emulation?.detach().catch(() => {});
   } finally {
     // Detaches only; the background Chrome, its tab and session stay alive.

@@ -11,20 +11,27 @@ gpt-chat-bridge drives a long-lived background Chrome that is signed in to chatg
 
 Prefer the MCP tool when it is loaded:
 
-- `gpt_chat(prompt, conversation_id=None)`. The reply ends with a line `[conversation_id: …]`.
+- `gpt_chat(prompt, conversation_id=None, files=None)`. The reply ends with a line `[conversation_id: …]`. `files` is a list of **absolute** paths.
 
 Otherwise use the command (works right after install, no restart needed):
 
 ```sh
 printf '%s\n' "$PROMPT" | gpt-chat --stdin                         # new chat
 printf '%s\n' "$PROMPT" | gpt-chat --stdin --conversation "$ID"     # continue that chat
+printf '%s\n' "$PROMPT" | gpt-chat --stdin --file a.pdf --file b.png  # with attachments
 ```
 
 The reply goes to stdout; `conversation_id: …` goes to stderr. If `gpt-chat` is not on PATH, call `<install dir>/bin/gpt-chat`.
 
-- **Allow a long timeout.** A reply can take several minutes; the tool waits up to about 7 minutes. Run the command with a shell timeout of at least 450 seconds (or in the background) and do not cut it off early.
+- **Allow a long timeout.** A reply can take several minutes; the tool waits up to about 7 minutes, plus up to about 4 minutes for attachments. Run the command with a shell timeout of at least 450 seconds, or 660 with attachments (or in the background) and do not cut it off early.
 - **One call at a time.** Concurrent calls queue behind each other; do not fan out many parallel calls.
 - **Continuing a chat.** Pass the `conversation_id` from the previous reply to keep the context. Without it, each call starts a fresh chat.
+
+## Attachments
+
+- Up to 10 files, each up to 50 MB (images, PDFs, documents, code, data). Attach files instead of pasting long content when the format matters (a PDF, a chart, a spreadsheet).
+- Attachments are uploaded to OpenAI. Attach only files the user asked for or agreed to share. The tool refuses obvious credentials and keys (`~/.ssh`, `.env`, `*.pem`, …); do not work around that by copying or renaming them.
+- Either everything is attached and sent, or nothing is sent. On an attachment error, read the message (it may quote ChatGPT's reason), fix the input, and ask the user before retrying.
 
 ## Writing the prompt
 

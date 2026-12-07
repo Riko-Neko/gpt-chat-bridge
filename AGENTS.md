@@ -29,7 +29,7 @@ The installer is safe to re-run, and does the following:
 - Links `~/.local/bin/gpt-chat`.
 - Copies the `gpt-chat` skill into `~/.codex/skills/` and `~/.claude/skills/`, for whichever of those agents exist.
 - Registers the MCP server `gpt_chat`:
-  - **Codex:** adds a marked block to `~/.codex/config.toml` with `tool_timeout_sec = 440` and backs up the previous file next to it.
+  - **Codex:** adds a marked block to `~/.codex/config.toml` with `tool_timeout_sec = 660` and backs up the previous file next to it.
   - **Claude Code:** registers it at user scope with `claude mcp add`.
 
 Options: `--no-codex`, `--no-claude`, `--no-skill`, `--no-mcp`, `--uninstall`.
@@ -47,4 +47,4 @@ Run `gpt-chat --check`.
 printf '%s\n' 'Reply with exactly OK.' | gpt-chat --stdin
 ```
 
-Allow a timeout of at least 450 seconds. The MCP tool appears after the agent restarts. Until then, use the command. Read `skills/gpt-chat/SKILL.md` for how to use it well.
+Allow a timeout of at least 450 seconds (660 with attachments). The MCP tool appears after the agent restarts. Until then, use the command. Read `skills/gpt-chat/SKILL.md` for how to use it well.

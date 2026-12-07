@@ -28,8 +28,9 @@ The agent does not, and must not, sign in for you.
 
 ## Features
 
-- **MCP tool `gpt_chat(prompt, conversation_id=None)` and a `gpt-chat` command.** The command works right after install, without restarting the agent.
+- **MCP tool `gpt_chat(prompt, conversation_id=None, files=None)` and a `gpt-chat` command.** The command works right after install, without restarting the agent.
 - **Follow-ups.** Each reply ends with `[conversation_id: …]`. Pass that ID back to continue the same chat; ChatGPT sees the earlier turns.
+- **Attachments.** Up to 10 local files, each up to 50 MB: images, PDFs, documents, code or data. Uploads go through the page itself, so no system file dialog opens. Nothing is sent until every attachment has finished processing; if any is rejected, does not finish, or the count does not match, nothing is sent at all. A file that stalls in "processing" is removed and uploaded again once. Obvious credentials and private keys (such as `~/.ssh`, `.env`, `*.pem`) are refused.
 - **Reads the reply only after it is complete.** The tool waits until ChatGPT marks the turn complete and shows the final reply, never cutting it off at a fixed time. It waits up to about 380 s per reply.
 - **Markdown output.**
   - Writing blocks and code blocks come from ChatGPT's own copy text.
@@ -76,7 +77,7 @@ gpt-chat --setup        # first time only: sign in yourself in the window that o
 
 `install.sh` detects Codex and Claude Code:
 
-- **Codex:** it writes a marked `[mcp_servers.gpt_chat]` block with `tool_timeout_sec = 440` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.gpt-chat-bridge.bak`.
+- **Codex:** it writes a marked `[mcp_servers.gpt_chat]` block with `tool_timeout_sec = 660` to `~/.codex/config.toml`, and backs up the previous file as `config.toml.gpt-chat-bridge.bak`.
 - **Claude Code:** it registers the server with `claude mcp add --scope user`.
 - **Skill:** it copies the skill to `~/.codex/skills/gpt-chat` and `~/.claude/skills/gpt-chat`.
 
@@ -96,9 +97,10 @@ Restart the agent afterwards so it loads the MCP tool and the skill.
 gpt-chat --check                                                # background Chrome and sign-in state; sends nothing
 printf '%s\n' 'Reply with exactly OK.' | gpt-chat --stdin       # new chat
 printf '%s\n' 'Continue from there.' | gpt-chat --stdin --conversation <ID>   # follow-up
+printf '%s\n' 'Summarize this report.' | gpt-chat --stdin --file report.pdf --file chart.png   # attachments (repeatable)
 ```
 
-The reply goes to stdout and `conversation_id` to stderr.
+The reply goes to stdout and `conversation_id` to stderr. Over MCP, `files` must be absolute paths.
 
 ## Configuration (environment variables)
 
@@ -117,6 +119,7 @@ The reply goes to stdout and `conversation_id` to stderr.
 - **A sliver of the window shows in a screen corner.** macOS will not let a window leave the screen entirely, so a corner of about 40×106 px stays at the bottom right, behind other windows. `CHAT_TOOL_WINDOW=hidden` removes it, with the trade-off noted in the table above.
 - **No true headless mode.** Headless Chrome stays stuck on Cloudflare's "Just a moment…" page, and Oracle has the same problem. This tool does no disguising or bypassing.
 - **Depends on ChatGPT's page structure.** A redesign can break the selectors. The tool then fails with an error instead of sending blindly.
+- **Attachments are uploaded to OpenAI.** Attach only files you are willing to share; formats, sizes and daily upload limits depend on your ChatGPT plan.
 - **Chats stay in your history.** Each new chat appears in your ChatGPT history.
 - **Some rich widgets extract poorly.** Data cards, for example, may come out as loose numbers or large headings.
 - **The debugging port is a security exposure.** It listens on 127.0.0.1 only, but any local process can use it to control this signed-in Chrome.

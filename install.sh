@@ -105,7 +105,7 @@ if action == "add":
         f"args = [\"run\", \"--quiet\", \"--script\", {q(script)}]",
         "startup_timeout_sec = 60",
         # Replies can take minutes; Codex's default tool timeout is far shorter.
-        "tool_timeout_sec = 440",
+        "tool_timeout_sec = 660",
     ]
     if node:
         block += ["", f"[mcp_servers.{server}.env]", f"CHAT_TOOL_NODE = {q(node)}"]

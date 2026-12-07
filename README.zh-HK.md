@@ -21,8 +21,9 @@ Agent 會自己做晒以下幾步：
 
 ## 功能
 
-- **MCP 工具 `gpt_chat(prompt, conversation_id=None)`，另外有 `gpt-chat` 指令。** 裝完唔使重啟 agent，已經可以直接用指令。
+- **MCP 工具 `gpt_chat(prompt, conversation_id=None, files=None)`，另外有 `gpt-chat` 指令。** 裝完唔使重啟 agent，已經可以直接用指令。
 - **續傾。** 回覆尾會附 `[conversation_id: …]`，將佢傳返去就喺同一個對話度繼續，ChatGPT 睇得到之前講過嘅嘢。
+- **附件。** 最多 10 個本機檔案，每個唔超過 50 MB，例如圖片、PDF、文件、程式碼或者數據檔。上載時唔會彈出系統揀檔案嘅視窗。一定要所有附件都處理完先會發送：任何一個被拒、處理唔完或者數量唔啱，成段都唔會發。間中有檔案卡喺「處理中」，會自動移除再上載一次。明顯嘅憑證同私鑰（例如 `~/.ssh`、`.env`、`*.pem`）一律拒絕上載。
 - **成個答完先讀。** 等 ChatGPT 將嗰輪標記做完成、出咗最終回覆先讀，唔係定時截取。每次最長等大約 380 秒。
 - **輸出 Markdown。** 寫作區塊同程式碼區塊用 ChatGPT 自己「複製」掣嗰份原文；標題、清單編號、表格、連結同公式會由頁面結構還原，介面標籤同按鈕會略過。
 - **預設 High 智能檔位。** 發送之前會轉去 High；確認唔到檔位轉咗，就唔會發。
@@ -51,7 +52,7 @@ gpt-chat --setup        # 第一次：喺彈出嚟嘅視窗親手登入
 ```
 
 `install.sh` 會自動認出 Codex 同 Claude Code：
-- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.gpt_chat]`，並設 `tool_timeout_sec = 440`。原本個檔會備份做 `config.toml.gpt-chat-bridge.bak`。
+- **Codex：** 喺 `~/.codex/config.toml` 寫入有標記嘅 `[mcp_servers.gpt_chat]`，並設 `tool_timeout_sec = 660`。原本個檔會備份做 `config.toml.gpt-chat-bridge.bak`。
 - **Claude Code：** 用 `claude mcp add --scope user` 登記。
 - **技能：** 複製去 `~/.codex/skills/gpt-chat` 同 `~/.claude/skills/gpt-chat`。
 
@@ -71,9 +72,10 @@ git -C ~/.local/share/gpt-chat-bridge/app pull --ff-only && ~/.local/share/gpt-c
 gpt-chat --check                                                   # 背景 Chrome 同登入狀態，乜都唔會發
 printf '%s\n' '淨係覆 OK。' | gpt-chat --stdin                       # 開新對話
 printf '%s\n' '接住上一條繼續。' | gpt-chat --stdin --conversation <ID>   # 續傾
+printf '%s\n' '總結呢份報告。' | gpt-chat --stdin --file report.pdf --file chart.png   # 附件（可以重複）
 ```
 
-回覆寫去 stdout，`conversation_id` 寫去 stderr。
+回覆寫去 stdout，`conversation_id` 寫去 stderr。經 MCP 傳附件嗰陣，`files` 一定要係絕對路徑。
 
 ## 設定（環境變數）
 
@@ -92,6 +94,7 @@ printf '%s\n' '接住上一條繼續。' | gpt-chat --stdin --conversation <ID> 
 - **畫面角落會露出少少。** macOS 唔畀視窗完全離開畫面，右下角會留低大約 40×106 像素，壓喺其他視窗後面。想完全睇唔到，可以用 `CHAT_TOOL_WINDOW=hidden`，代價睇上面個表。
 - **唔支援真正嘅無頭模式。** 無頭 Chrome 會卡喺 Cloudflare 嘅「請稍候…」頁，過唔到，Oracle 都係一樣。本工具唔會做任何偽裝或者繞過。
 - **靠網頁結構運作。** ChatGPT 改版之後，選擇器可能會失效，到時工具會報錯，唔會亂發。
+- **附件會上載去 OpenAI。** 只附你願意分享嘅檔案；格式、大小同每日上載額度由你嘅 ChatGPT 計劃決定。
 - **會留低對話紀錄。** 每個新對話都會出現喺你嘅 ChatGPT 歷史度。
 - **少數豐富元件排版唔理想。** 例如數據卡，可能會變成散開嘅數字或者大標題。
 - **除錯埠有安全隱患。** 除錯埠只係聽 127.0.0.1，但本機任何程式都可以經佢控制呢個已登入嘅 Chrome。
