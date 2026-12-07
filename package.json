@@ -1,0 +1,14 @@
+{
+  "name": "chat-text-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Let coding agents ask ordinary ChatGPT (web Chat) through a background Chrome.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
