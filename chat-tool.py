@@ -156,7 +156,10 @@ async def gpt_chat(
 
     Without conversation_id this starts a fresh chat. The reply ends with a line
     "[conversation_id: ...]"; pass that ID back to continue the same chat with a
-    follow-up (ChatGPT then sees the earlier turns). Give a self-contained task
+    follow-up (ChatGPT then sees the earlier turns). Ask exactly one question
+    (or give one task) per call; with several questions, queue them and send
+    them one at a time, waiting for each reply, continuing the same chat via
+    conversation_id when they share context. Give a self-contained task
     with selected evidence and constraints. Use this for drafting, synthesis, or
     critique. The workflow agent handles research, files, execution, and
     checking. Do not include secrets in the prompt.

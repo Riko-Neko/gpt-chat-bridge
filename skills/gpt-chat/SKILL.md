@@ -7,6 +7,13 @@ description: Ask ordinary ChatGPT (the web Chat tab, on the user's own ChatGPT s
 
 gpt-chat-bridge drives a long-lived background Chrome that is signed in to chatgpt.com with the user's own account. Each call opens (or continues) a normal ChatGPT **Chat** conversation at the **High** intelligence level, waits until ChatGPT marks the reply complete, and returns it as Markdown.
 
+## One question per call (required)
+
+- **Each call asks exactly one question or gives one task.** Never bundle several questions into one prompt (no "1) … 2) … 3) …" lists of separate questions).
+- **Several questions go into a queue.** Ask the first, wait for its reply, then send the next. When the questions share context, continue the same chat by passing its `conversation_id`; when they are independent, start a fresh chat for each. Repeat until the queue is empty. Later questions may be refined using earlier answers.
+- Context, constraints and the desired output format for that one question are fine. What matters is that ChatGPT has a single thing to answer.
+- Work through the queue in order. Do not send the queued questions as parallel calls.
+
 ## How to call it
 
 Prefer the MCP tool when it is loaded:
